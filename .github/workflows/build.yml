@@ -17,20 +17,25 @@ jobs:
 
     steps:
       - name: Checkout project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: false
+          packages: ''
 
-      - name: Install Android SDK
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses
+
+      - name: Install Android packages
         run: |
-          sdkmanager --licenses
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle
@@ -38,18 +43,14 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Check project configuration
-        run: |
-          gradle projects
-          gradle :app:tasks --all
+      - name: Check Android tasks
+        run: gradle :app:tasks --all
 
       - name: Build Shadow Panther APK
         run: gradle :app:assembleDebug --stacktrace
 
       - name: Verify APK
-        run: |
-          test -f app/build/outputs/apk/debug/app-debug.apk
-          ls -lh app/build/outputs/apk/debug/app-debug.apk
+        run: test -f app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload Shadow Panther APK
         uses: actions/upload-artifact@v4
@@ -58,3 +59,4 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+
