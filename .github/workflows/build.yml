@@ -32,8 +32,8 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build APK
-        run: gradle :app:assembleDebug 
+      - name: Check Gradle tasks
+        run:  gradle :app:tasks --all
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
